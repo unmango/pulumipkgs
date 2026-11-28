@@ -103,8 +103,3 @@ These are explicitly out of scope right now, not permanently:
   whatever rustc nixpkgs ships, rather than pinning a bespoke toolchain — and
   if it is dropped, say in the commit that it was their work, not that it
   was broken.
-
-- **Measure the 24h target.** Once the update workflow and CI are running
-  for real, confirm the chosen cron interval actually holds the 24h
-  freshness goal in practice, accounting for the time auto-merge spends
-  waiting on the `build` check, and adjust the interval if it doesn't.
