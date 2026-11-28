@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Update automation (docs/spec.md §5, §5a), run by unmango/ci's package-updates.yml:
+# Run by unmango/ci's package-updates.yml:
 #   update.sh --list         every candidate package, one per line
 #   update.sh --bump <name>  bump one package to its latest upstream release
 # --bump exits 0 when current or bumped, the title last on stdout; 3 when the bump doesn't build; 1 otherwise.
@@ -16,13 +16,11 @@ die() {
   exit 1
 }
 
-# Extracts the first `<attr> = "<value>";` assignment from a nix file.
 pin() { sed -n 's/^[[:space:]]*'"$1"' = "\(.*\)";/\1/p' "$2" | head -n1; }
 
-# Latest release tag of a GitHub <owner>/<repo>, without the leading v.
 latest_release() { gh api "repos/$1/releases/latest" --jq '.tag_name' 2>/dev/null | sed 's/^v//'; }
 
-# Whether <owner>/<repo>'s release of <version> is younger than MIN_RELEASE_AGE_DAYS; false when the date is unreadable.
+# False when the release date is unreadable.
 too_young() {
   local days=${MIN_RELEASE_AGE_DAYS:-0} published
   ((days > 0)) && [[ -n "$1" ]] || return 1
@@ -70,7 +68,7 @@ bump() {
   fi
 
   [[ -n "$latest" ]] || die "could not read the latest upstream version"
-  pinned=$(pin version "$package_nix")
+  pinned=${pinned:-$(pin version "$package_nix")}
   [[ -n "$pinned" ]] || die "could not parse the pinned version from $package_nix"
   [[ "$latest" != "$pinned" ]] || { echo "up to date ($pinned)"; return; }
   if too_young "$slug" "$latest"; then
@@ -85,8 +83,10 @@ bump() {
     die "nix-update failed ($pinned -> $latest)"
   sed -i -E "s#^\| \`$name\` \|[^|]*\|#| \`$name\` | $latest |#" README.md
 
-  nix build --no-link -L ".#$name" >&2 || { echo "build failed ($pinned -> $latest)" >&2; exit 3; }
+  local built=0
+  nix build --no-link -L ".#$name" >&2 || built=3
   echo "$name: $pinned -> $latest"
+  exit $built
 }
 
 case "${1:-}" in

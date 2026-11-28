@@ -23,7 +23,7 @@ nix build .#checks.<system>.pulumiPackages-pulumi-dotnet-genSdk   # run a single
 nix fmt                           # treefmt: nixfmt, mdformat, shellcheck, actionlint (make fmt)
 nix develop                       # devshell with gh, jq, nix-update, nixfmt
 nix flake update                  # bump flake inputs (make update)
-./scripts/update.sh               # run the update automation locally (needs gh auth)
+./scripts/update.sh --bump <name>  # bump one package locally (needs gh auth); --list names them
 ```
 
 There is no unit test framework.
@@ -82,7 +82,7 @@ Both flags are load-bearing: there is no `default.nix` to import, and `src` posi
 A bump that doesn't build (exit 3) gets a PR labelled `renovate:needs-human`; any other failure goes in the pinned "Package update failures" issue.
 
 `.github/workflows/ci.yml` calls `unmango/ci`'s `collection-ci.yml`, which builds every check and package whose `.drv` changed on the three systems, plus a weekly full build; `required` aggregates it.
-`flakeModules.ci` from the `mangonix` input supplies the exclude list, which keeps the joined `packages.default` out.
+`flake.nix` puts the joined `packages.default` on the exclude list of `flakeModules.ci`, from the `mangonix` input.
 
 ## Style
 

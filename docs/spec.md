@@ -507,9 +507,9 @@ name, from a clean checkout, which for a provider does the following:
    the file to rewrite directly and suppresses the position check.
 
 1. Rewrite the package's row in the README's tables, then build it with
-   `nix build --no-link .#<name>`. On success exit 0, printing
-   `<name>: <old> -> <new>` as the last line; on failure exit 3, leaving the
-   change in place.
+   `nix build --no-link .#<name>`. Print `<name>: <old> -> <new>` as the
+   last line, then exit 0, or 3 when the build failed, leaving the change in
+   place either way.
 
 The workflow commits each bump on the package's one branch, `update/<name>`,
 force-pushed when a newer version appears, and opens or retitles its pull
