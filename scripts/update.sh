@@ -30,7 +30,7 @@ too_young() {
 }
 
 list() {
-  jq -r 'keys[]' "$allowlist"
+  jq -r 'keys[]' "$allowlist" || exit 1
   for dir in pkgs/languages/pulumi-*/; do basename "$dir"; done
 }
 
@@ -46,7 +46,9 @@ bump() {
       [[ -n "$slug" ]] || die "\"source\": \"github\" needs a github.com repo_url, got \"$url\""
       latest=$(latest_release "$slug")
     else
-      latest=$(curl -fsSL "$registry_base/$name.yaml" | sed -n 's/^version:[[:space:]]*v\{0,1\}//p' | head -n1)
+      local yaml
+      yaml=$(curl -fsSL "$registry_base/$name.yaml") || die "could not fetch the registry metadata"
+      latest=$(sed -n 's/^version:[[:space:]]*v\{0,1\}//p' <<<"$yaml" | head -n1)
     fi
 
     # `!= false` because jq's `// true` treats explicit false as absent.

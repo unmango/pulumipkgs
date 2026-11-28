@@ -78,7 +78,7 @@ A name is one of two kinds:
 A release younger than `MIN_RELEASE_AGE_DAYS` (3) by its GitHub release date is left for the next run.
 Both bump via `nix-update --flake <name> --version=<v> --override-filename <path>`.
 Both flags are load-bearing: there is no `default.nix` to import, and `src` positions resolve into the `pulumi2nix` store path rather than this repo.
-`--bump` leaves its change in the tree and never pushes: the workflow commits it as the `package-updates` App on `update/<name>` and opens or retitles the PR with auto-merge on, so `main`'s `required` check gates a bump.
+`--bump` leaves its change in the tree and never pushes: the workflow commits it as the `package-updates` App on `update/<name>` and opens or retitles the PR, requesting auto-merge when it opens one, so `main`'s `required` check gates a bump.
 A bump that doesn't build (exit 3) gets a PR labelled `renovate:needs-human`; any other failure goes in the pinned "Package update failures" issue.
 
 `.github/workflows/ci.yml` calls `unmango/ci`'s `collection-ci.yml`, which builds every check and package whose `.drv` changed on the three systems, plus a weekly full build; `required` aggregates it.
