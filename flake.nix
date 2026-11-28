@@ -15,6 +15,14 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    mangonix = {
+      url = "github:UnstoppableMango/nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.systems.follows = "systems";
+      inputs.flake-parts.follows = "flake-parts";
+      inputs.treefmt-nix.follows = "treefmt-nix";
+    };
+
     pulumi2nix = {
       url = "github:UnstoppableMango/pulumi2nix";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -41,7 +49,11 @@
       imports = with inputs; [
         systems.flakeModule
         treefmt-nix.flakeModule
+        mangonix.flakeModules.ci
       ];
+
+      # Joins every package, so any bump would realise the whole set.
+      ci.exclude.packages = [ "default" ];
 
       flake.overlays.default = final: _prev: {
         pulumiPackages = mkPulumiPackages final;

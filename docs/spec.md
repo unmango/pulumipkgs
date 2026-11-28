@@ -223,24 +223,24 @@ tag on its own repo).
 
 ### `.github/workflows/ci.yml`
 
-Runs on every pull request. Builds every package under `pulumiPackages`
-whose `package.nix` changed in the PR (falling back to building the whole
-set for changes outside `pkgs/plugins`), via `nix build`. A pull
-request is mergeable once every build it touches succeeds.
+Calls `unmango/ci`'s `collection-ci.yml` on every pull request, every push
+to the default branch, and weekly. It builds, on x86_64-linux, aarch64-linux
+and aarch64-darwin, every check and package whose `.drv` changed, and the
+weekly run builds everything. The `required` job aggregates the builds and
+is the default branch's one required check. The joined `packages.default`
+is on `flakeModules.ci`'s exclude list, since it changes with every package.
 
 ### `.github/workflows/update.yml`
 
-Runs on a schedule (§5, §6). Invokes `scripts/update.sh` with credentials
-scoped to open pull requests against this repository.
-Those credentials are a personal access token rather than the workflow's own
-`GITHUB_TOKEN`: the default branch requires an extra approval for changes not
-attributed to a person and a passing `build` check, and `GITHUB_TOKEN`
-satisfies neither, since its commits belong to the Actions bot and the pull
-requests it opens do not trigger workflows.
+Calls `unmango/ci`'s `package-updates.yml` weekly (§5, §7), passing it
+`scripts/update.sh --list` and `scripts/update.sh --bump`. That workflow runs
+the bumps with a read-only token, then commits each one as the
+`package-updates` GitHub App and opens its pull request.
 
 ### `scripts/update.sh`
 
-Orchestrates the update flow described in §5.
+Lists the candidate packages (`--list`) and bumps one (`--bump <name>`), as
+described in §5.
 
 ## 3. Package discovery
 
@@ -463,8 +463,10 @@ plugins, and the update automation's diff logic is keyed on the
 
 ## 5. Update automation
 
-`scripts/update.sh`, invoked by the scheduled workflow, performs the
-following for every package name in `data/supported-packages.json`:
+`scripts/update.sh --list` prints every package name in
+`data/supported-packages.json`, then every `pkgs/languages/pulumi-<lang>`
+(§5a). The scheduled workflow runs `scripts/update.sh --bump <name>` for each
+name, from a clean checkout, which for a provider does the following:
 
 1. Read that package's latest upstream version from its configured `source`
    (§2): its registry metadata's `version` (§3), or, for
@@ -475,10 +477,13 @@ following for every package name in `data/supported-packages.json`:
 1. Read the `version` currently pinned in
    `pkgs/plugins/<name>/package.nix`.
 
-1. If the two match, do nothing for this package.
+1. If the two match, or the upstream release is younger than
+   `MIN_RELEASE_AGE_DAYS` (3 in the workflow) by its GitHub release date,
+   exit 0 with nothing changed. A package whose date can't be read is not
+   held back.
 
 1. If the upstream version is newer but the package sets `"autoUpdate": false`
-   (§2), record it as needing a manual bump and stop there.
+   (§2), exit 1 naming the drift, so it is reported as below.
 
 1. Otherwise, if the upstream version is newer, run:
 
@@ -501,39 +506,22 @@ following for every package name in `data/supported-packages.json`:
    `pulumi2nix` store path rather than into this repository; the flag names
    the file to rewrite directly and suppresses the position check.
 
-1. Build the updated package: `nix build .#<name>`.
+1. Rewrite the package's row in the README's tables, then build it with
+   `nix build --no-link .#<name>`. On success exit 0, printing
+   `<name>: <old> -> <new>` as the last line; on failure exit 3, leaving the
+   change in place.
 
-1. If the build succeeds: commit the changed `package.nix` on a new branch
-   named for the package and its new version, and open a pull request
-   against the default branch via `gh pr create`, titled to identify the
-   package and version bump.
-   Auto-merge is enabled on that pull request, so it merges itself once the
-   default branch's required checks pass and stays open for a person when
-   they don't.
-   If a pull request for that branch is already open, the package is skipped
-   before any of the above: a bump stays pending until it merges, and
-   re-running the automation in the meantime must not try to push over it.
-
-1. If the build fails: discard the change, and record the package and
-   failure in the workflow run's output.
-
-Each package is handled independently: one package's update failure does
-not affect any other package's update in the same run, and each successful
-update produces its own, separate pull request.
-
-Every package is attempted before the script exits.
-The run then prints three lists (updated, needing a manual bump, failed) to
-both the log and, under Actions, the workflow run's job summary, and exits
-non-zero if the failed list is non-empty, so an automation failure surfaces as
-a red run rather than as buried log output.
-A package needing a manual bump is expected work, not an automation failure,
-and does not turn the run red.
+The workflow commits each bump on the package's one branch, `update/<name>`,
+force-pushed when a newer version appears, and opens or retitles its pull
+request with auto-merge on. A bump that doesn't build still gets its pull
+request, labelled `renovate:needs-human`. Every other non-zero exit is a
+failure, rewritten with the run's others into the pinned "Package update
+failures" issue; a package's failure never fails the run.
 
 ## 5a. Language runtime update automation
 
-`scripts/update.sh` also runs a second, independent loop over every
-`pkgs/languages/pulumi-<lang>/package.nix`, after the provider loop above.
-For each one:
+For a name in `pkgs/languages/pulumi-<lang>/`, `scripts/update.sh --bump`
+reads that directory's `package.nix` instead:
 
 1. Try to read a pinned `version` string from `package.nix`. If there
    isn't one, the language is a re-export (§4a) with nothing to bump;
@@ -549,17 +537,14 @@ For each one:
    package rather than being assumed to be `pulumi/pulumi-<lang>`, because
    community hosts (§4a) are neither under the `pulumi` org nor
    necessarily named after the language.
-1. If the two versions match, do nothing for this package.
-1. If the latest release is newer, run the same `nix-update` /
-   `nix build` / branch-commit-push / `gh pr create` sequence used for
-   providers (§5), just sourced from the GitHub release instead of the
+1. From there it follows §5: the age check, `nix-update`, the build, and
+   the same exit codes, sourced from the GitHub release instead of the
    registry.
-1. Build or PR failure discards the change and records it in the run's
-   output, exactly as in §5.
 
 `nix-update` rewrites one source hash pair per pass, so a package pinning
 more than that (`pulumi-gestalt` has both a `vendorHash` and a `cargoHash`)
-surfaces as a recorded failure rather than as a half-updated pull request.
+surfaces as a pull request that doesn't build rather than as a silently
+half-updated one.
 
 No allowlist governs this loop: it's driven directly by which
 `pkgs/languages/pulumi-*` directories exist and which of those have a
@@ -569,17 +554,17 @@ in sync with `pkgs/languages/`.
 ## 6. CI and validation
 
 A pull request against this repository — whether opened by the update
-automation or by a person — is required to pass `.github/workflows/ci.yml`
-before merge. That workflow's sole gate is that every affected package
-builds successfully with `nix build`. Passing this gate is both necessary
+automation or by a person — is required to pass the `required` job of
+`.github/workflows/ci.yml` before merge. Its sole gate is that every check
+and package whose derivation changed builds on every system. Passing this
+gate is both necessary
 and sufficient for merge from CI's perspective; the merge decision itself
 is made by a person reviewing the diff.
 
 ## 7. Freshness target
 
-The scheduled workflow (`update.yml`) runs on a cron interval short enough
-that, combined with typical review latency for a single-file version bump,
-a package's pinned version is expected to converge to the registry's
-published version within 24 hours of that version's publication. The
-interval is a property of `update.yml`'s `on.schedule` configuration and is
-tuned to hold this bound; it is not encoded anywhere else in the system.
+The scheduled workflow (`update.yml`) runs weekly, Friday after 6 PM
+Chicago time, and takes a release only once it is 3 days old, so a pinned
+version trails upstream by up to about ten days plus review latency. The
+schedule is `update.yml`'s `on.schedule`, and the age is
+`package-updates.yml`'s `min-release-age-days` default.

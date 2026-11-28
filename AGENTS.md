@@ -66,20 +66,23 @@ Match that density.
 
 ## Update automation
 
-`scripts/update.sh` (run every 6 hours by `.github/workflows/update.yml`) has two independent loops:
+`.github/workflows/update.yml` calls `unmango/ci`'s `package-updates.yml` every Friday evening, Chicago time.
+It runs `scripts/update.sh --list` once, then `scripts/update.sh --bump <name>` per name from a clean checkout, with the exit codes its header names.
+A name is one of two kinds:
 
 - Providers: diff each `data/supported-packages.json` entry's pinned version against the Pulumi registry YAML.
-  `"autoUpdate": false` reports the drift but opens no PR, for packages whose `rev` is not derivable from `version`.
+  `"autoUpdate": false` exits 1 naming the drift, so it lands in the failures issue with no PR, for packages whose `rev` is not derivable from `version`.
 - Language runtimes: diff each `pkgs/languages/pulumi-*` local `version` pin against GitHub releases, reading `owner`/`repo` from the package's own `fetchFromGitHub`.
   Re-exports (no local pin) and `unstable-<date>` pins are skipped.
 
-Both loops bump via `nix-update --flake <name> --version=<v> --override-filename <path>`.
+A release younger than `MIN_RELEASE_AGE_DAYS` (3) by its GitHub release date is left for the next run.
+Both bump via `nix-update --flake <name> --version=<v> --override-filename <path>`.
 Both flags are load-bearing: there is no `default.nix` to import, and `src` positions resolve into the `pulumi2nix` store path rather than this repo.
-Each package is attempted independently, each success is its own PR, and the run exits non-zero only if something actually failed (a needed manual bump does not turn it red).
-Every PR gets auto-merge enabled, so `main`'s required `build` check is what gates a bump.
-The workflow runs on the `UPDATE_TOKEN` PAT secret, not `GITHUB_TOKEN`: `main`'s ruleset requires attributed commits and a passing check, and `GITHUB_TOKEN` gives neither.
+`--bump` leaves its change in the tree and never pushes: the workflow commits it as the `package-updates` App on `update/<name>` and opens or retitles the PR with auto-merge on, so `main`'s `required` check gates a bump.
+A bump that doesn't build (exit 3) gets a PR labelled `renovate:needs-human`; any other failure goes in the pinned "Package update failures" issue.
 
-`.github/workflows/ci.yml` builds only the packages whose `pkgs/plugins/**` or `pkgs/components/**` files changed; any change elsewhere falls back to a full `nix flake check`.
+`.github/workflows/ci.yml` calls `unmango/ci`'s `collection-ci.yml`, which builds every check and package whose `.drv` changed on the three systems, plus a weekly full build; `required` aggregates it.
+`flakeModules.ci` from the `mangonix` input supplies the exclude list, which keeps the joined `packages.default` out.
 
 ## Style
 

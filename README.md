@@ -168,13 +168,14 @@ Each ships its upstream license text at `$out/share/doc/<pname>/LICENSE`.
 
 ## How it stays current
 
-[`scripts/update.sh`](./scripts/update.sh) runs every 6 hours from [`update.yml`](./.github/workflows/update.yml), comfortably inside the 24 hour freshness target.
-It has two independent loops: resource providers are diffed against the Pulumi registry, and locally pinned language runtimes are diffed against their GitHub releases.
+[`update.yml`](./.github/workflows/update.yml) runs every Friday evening, Chicago time, through `unmango/ci`'s `package-updates.yml`, which calls [`scripts/update.sh`](./scripts/update.sh) to list the packages and bump each one.
+Resource providers are diffed against the Pulumi registry, and locally pinned language runtimes against their GitHub releases; a release younger than 3 days waits for the next run.
 A provider the registry doesn't publish sets `"source": "github"` in [`data/supported-packages.json`](./data/supported-packages.json) and is diffed against its upstream's releases instead.
-Anything behind is bumped with `nix-update`, built, and opened as its own pull request.
+Anything behind is bumped with `nix-update`, built, and opened as its own pull request on `update/<name>`, which a newer version later force-pushes over.
+Failures are rewritten into the pinned "Package update failures" issue.
 
 Nothing merges itself.
-Packages whose `rev` is not derivable from their `version` are marked `"autoUpdate": false` in [`data/supported-packages.json`](./data/supported-packages.json); the run reports their drift but opens no pull request.
+Packages whose `rev` is not derivable from their `version` are marked `"autoUpdate": false` in [`data/supported-packages.json`](./data/supported-packages.json); the run reports their drift in that issue but opens no pull request.
 See [`docs/roadmap.md`](./docs/roadmap.md) for what is deliberately deferred.
 
 ## Development
