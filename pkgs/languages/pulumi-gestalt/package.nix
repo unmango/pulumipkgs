@@ -73,6 +73,9 @@ buildGoModule {
   modRoot = "pulumi-language-rust";
   vendorHash = "sha256-fUzb/op7bibXQBESOgaJXKYL9NX1rzbN49AS5xFqVec=";
 
+  # Under Go 1.27, x/net/http2 drops TrailerPrefix, which this grpc still uses.
+  tags = [ "http2legacy" ];
+
   # go.mod replaces github.com/ihciah/rust2go with andrzejressel/rust2go at
   # d0612109, a commit no longer reachable from any ref in the fork (whose
   # master sits at the 6f06b069 the `require` line already names). Go
