@@ -19,6 +19,8 @@ buildGoModule rec {
 
   vendorHash = "sha256-cVFwjrL3FDeXkKz/wAyqjsY99RAN0ed3NBWviBq8aV0=";
   subPackages = [ "dynamic" ];
+  # Under Go 1.27, x/net/http2 drops TrailerPrefix, which this grpc still uses.
+  tags = [ "http2legacy" ];
   env.CGO_ENABLED = 0;
 
   # dynamic's test suite spawns real `pulumi` stacks via providertest/pulumitest,
