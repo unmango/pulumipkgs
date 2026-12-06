@@ -103,14 +103,16 @@ buildGoModule {
     } >> pulumi-language-rust/go.sum
   '';
 
-  # codegen/rust/api.go hardcodes the archive's path relative to itself
-  # (''${SRCDIR}/../../../target/release), so staging it there is enough and
-  # no NIX_LDFLAGS override is needed. postConfigure rather than preBuild:
-  # the latter is inherited by the go-modules derivation, which only fetches
+  # cgo links the archive from the store rather than from target/release:
+  # Go refuses LLVM bitcode (.llvmbc) in local cgo inputs, and Rust's
+  # prebuilt std objects carry it. postConfigure rather than postPatch: the
+  # latter is inherited by the go-modules derivation, which only fetches
   # modules and has no reason to depend on the Rust half.
   postConfigure = ''
-    mkdir -p ../target/release
-    cp ${bridge}/lib/libpulumi_gestalt_rust_language_server.a ../target/release/
+    substituteInPlace codegen/rust/gen.go \
+      --replace-fail \
+        "\''${SRCDIR}/../../../target/release/libpulumi_gestalt_rust_language_server.a" \
+        "${bridge}/lib/libpulumi_gestalt_rust_language_server.a"
   '';
 
   # Ship upstream's license text with the binary built from their source.
