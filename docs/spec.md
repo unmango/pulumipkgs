@@ -224,8 +224,8 @@ tag on its own repo).
 ### `.github/workflows/ci.yml`
 
 Calls `unmango/ci`'s `collection-ci.yml` on every pull request, every push
-to the default branch, and weekly. It builds, on x86_64-linux, aarch64-linux
-and aarch64-darwin, every check and package whose `.drv` changed, and the
+to the default branch, and weekly. It builds, on x86_64-linux and
+aarch64-linux, every check and package whose `.drv` changed, and the
 weekly run builds everything. The `required` job aggregates the builds and
 is the default branch's one required check. The joined `packages.default`
 is on `flakeModules.ci`'s exclude list, since it changes with every package.
