@@ -81,7 +81,7 @@ Both flags are load-bearing: there is no `default.nix` to import, and `src` posi
 `--bump` leaves its change in the tree and never pushes: the workflow commits it as the `package-updates` App on `update/<name>` and opens or retitles the PR, requesting auto-merge when it opens one, so `main`'s `required` check gates a bump.
 A bump that doesn't build (exit 3) gets a PR labelled `renovate:needs-human`; any other failure goes in the pinned "Package update failures" issue.
 
-`.github/workflows/ci.yml` calls `unmango/ci`'s `collection-ci.yml`, which builds every check and package whose `.drv` changed on the three systems, plus a weekly full build; `required` aggregates it.
+`.github/workflows/ci.yml` calls `unmango/ci`'s `collection-ci.yml`, which builds every check and package whose `.drv` changed on x86_64-linux and aarch64-linux, plus a weekly full build; `required` aggregates it.
 `flake.nix` puts the joined `packages.default` on the exclude list of `flakeModules.ci`, from the `mangonix` input.
 
 ## Style
