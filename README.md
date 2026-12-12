@@ -125,7 +125,7 @@ Versions track the Pulumi registry, or the upstream's own GitHub releases for a 
 | `command` | 1.2.1 | [pulumi/pulumi-command](https://github.com/pulumi/pulumi-command) |
 | `git` | 0.0.5 | [UnstoppableMango/pulumi-provider-git](https://github.com/UnstoppableMango/pulumi-provider-git) |
 | `github` | 6.15.1 | [pulumi/pulumi-github](https://github.com/pulumi/pulumi-github) |
-| `gitlab` | 10.2.0 | [pulumi/pulumi-gitlab](https://github.com/pulumi/pulumi-gitlab) |
+| `gitlab` | 10.5.0 | [pulumi/pulumi-gitlab](https://github.com/pulumi/pulumi-gitlab) |
 | `random` | 4.21.6 | [pulumi/pulumi-random](https://github.com/pulumi/pulumi-random) |
 | `terraform-provider` | 1.1.3 | [pulumi/pulumi-terraform-provider](https://github.com/pulumi/pulumi-terraform-provider) |
 | `tls` | 5.6.3 | [pulumi/pulumi-tls](https://github.com/pulumi/pulumi-tls) |
