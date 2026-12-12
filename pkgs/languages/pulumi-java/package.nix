@@ -5,14 +5,14 @@
 }:
 buildGoModule (finalAttrs: {
   pname = "pulumi-java";
-  version = "1.40.5";
+  version = "1.40.6";
   src = fetchFromGitHub {
     owner = "pulumi";
     repo = "pulumi-java";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-tfVOVXqHioHpPdDakMyvbSC5ZtOE6//3jVXYoy8qhPo=";
+    hash = "sha256-HjunimEg2JAr7wicwnMlpZeZLPFBUgMmGMitaEbXtGQ=";
   };
-  vendorHash = "sha256-zkxgmxq8aStjon2DlReXt//4YdZcffj4qXRRnIbBGSY=";
+  vendorHash = "sha256-8RQtmJymGupXVvMJkLObRqcDKDVRY+qMGG6/qDZ5ceU=";
   subPackages = [ "pkg/cmd/pulumi-language-java" ];
   # The language host's test suite expects a full checkout of the sibling
   # `pulumi/pulumi` proto sources, which aren't available in the sandboxed
