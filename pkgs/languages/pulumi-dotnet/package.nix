@@ -18,15 +18,15 @@ let
 in
 buildGoModule (finalAttrs: {
   pname = "pulumi-dotnet";
-  version = "3.121.0";
+  version = "3.122.0";
   src = fetchFromGitHub {
     owner = "pulumi";
     repo = "pulumi-dotnet";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-wU+c7AdgLGur6u2ODIseE12qNozAZ8Plc08MG98iW3Q=";
+    hash = "sha256-MGkphXSVS3QzVV3mMOpiKm+TZu1pXyifBukUJE1TBEU=";
   };
   sourceRoot = "${finalAttrs.src.name}/pulumi-language-dotnet";
-  vendorHash = "sha256-ZjZ6dLr5FQvD4xkLFpTX4ah0+kAeu5m525CTp/bpNlo=";
+  vendorHash = "sha256-3qHp3goUqO57jZk9tkRuNrHpdYs6D4VwExOI0K4lhwI=";
 
   # Applied before postPatch, so the substitution below lands on the patched
   # file. Touches no go.mod/go.sum, so vendorHash is unaffected.
