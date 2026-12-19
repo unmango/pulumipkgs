@@ -5,14 +5,14 @@
 }:
 buildGoModule (finalAttrs: {
   pname = "pulumi-yaml";
-  version = "1.40.0";
+  version = "1.41.0";
   src = fetchFromGitHub {
     owner = "pulumi";
     repo = "pulumi-yaml";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-3WUfjdHXe2HynksWrOhi+gPjYTND548hQrpInnS5gAY=";
+    hash = "sha256-5+gBX/LbRmp2Dq9tIAZxxCcdRjhCuPMeXGVMn0zdmv8=";
   };
-  vendorHash = "sha256-rjDUmWnWZcI8US0Xeeu/iQUqzy2WRoXZoll9sJC/O7Q=";
+  vendorHash = "sha256-j9U4Aq1NTaJtvnQyVcf6Snu8CF58Ey7y/19q0w9kv58=";
   subPackages = [ "cmd/pulumi-language-yaml" ];
 
   # The test suite spins up gRPC servers and hangs waiting on network
