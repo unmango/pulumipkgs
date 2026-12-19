@@ -5,10 +5,10 @@
 mkTerraformBridgeProvider rec {
   owner = "pulumi";
   repo = "pulumi-azuread";
-  version = "6.11.1";
+  version = "6.11.4";
   rev = "v${version}";
-  hash = "sha256-DCwBXFiZhz++74NSwzsT9KpyWm62hw3uIgk0rQQilGM=";
-  vendorHash = "sha256-sDLYK2pdheu1y6bfvqFRCtcgXZVHFc70Xt9Tpy2ghAQ=";
+  hash = "sha256-eQR+ZPExkr6NrxjA3ksMYQ1WAz4Rw6meb08R+BMtiss=";
+  vendorHash = "sha256-BjbJigBtlUMr8RY7+yEvXmu0gycpINx5tlNnVKPkYT4=";
   cmdGen = "pulumi-tfgen-azuread";
   cmdRes = "pulumi-resource-azuread";
   extraLdflags = [
