@@ -5,10 +5,10 @@
 mkTerraformBridgeProvider rec {
   owner = "pulumi";
   repo = "pulumi-tls";
-  version = "5.6.3";
+  version = "5.6.4";
   rev = "v${version}";
-  hash = "sha256-M7zxVPFl2UQ6jQ+l6s+2pa7CLLbolWEwHSJhm2hLhZ0=";
-  vendorHash = "sha256-1RaXDgOnxLoHl947JiFPnY8hiHa4ZVWDAb5fgtXkfrs=";
+  hash = "sha256-fd34FColrfbrpsLHjjagW0fBJJRSsTIVQpw85c/uy3I=";
+  vendorHash = "sha256-vrRzfBQsZlhO2Geaa47WNbdwkSWw2mp2g5luybMhtLA=";
   cmdGen = "pulumi-tfgen-tls";
   cmdRes = "pulumi-resource-tls";
   extraLdflags = [
