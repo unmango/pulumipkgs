@@ -5,7 +5,7 @@
 }:
 let
   repo = "pulumi-gitlab";
-  version = "10.5.0";
+  version = "10.6.0";
   rev = "v${version}";
   cmdGen = "pulumi-tfgen-gitlab";
 
@@ -29,13 +29,13 @@ mkTerraformBridgeProvider {
     name = "source-${repo}-${rev}";
     owner = "pulumi";
     inherit repo rev;
-    hash = "sha256-bKgKumAH5zmwitwx0JcmykIOJlba1uthk7o+Sn4BE8Q=";
+    hash = "sha256-1xiQbeAPh12X7Q1i67qwvw7yV1rEqUIemrZzAGK3LWk=";
     fetchSubmodules = true;
     postFetch = ''
       patch -d "$out/upstream" -p1 < ${patch}
     '';
   };
-  vendorHash = "sha256-JoXXxaxTDtLqUMhPxX5P0y+v/QdNZEuzbh0SlOe56jw=";
+  vendorHash = "sha256-dbOSoebw0yGzTrstd3qVEhvtDX+gxv6HOtuIp3VuITY=";
   cmdRes = "pulumi-resource-gitlab";
   extraLdflags = [
     "-X github.com/pulumi/${repo}/provider/v10/pkg/version.Version=v${version}"
